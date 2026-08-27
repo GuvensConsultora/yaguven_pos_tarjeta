@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+  <!--
+    El cupón se pide en la MISMA línea del medio de pago, apenas el cajero lo
+    elige. Si apareciera recién al confirmar la venta, el ticket de la terminal
+    ya está guardado y hay que volver a buscarlo.
+
+    Sólo se muestra en los medios marcados como tarjeta: cobrando en efectivo la
+    pantalla queda igual que hoy.
+  -->
+  <t t-name="yaguven_pos_tarjeta.PaymentLineCardData"
+     t-inherit="point_of_sale.PaymentScreenPaymentLines"
+     t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('paymentline')]" position="inside">
+      <div t-if="line.isCardPayment" class="yg-card-data d-flex flex-wrap gap-2 p-2 mt-1 border-top">
+
+        <div class="d-flex flex-column">
+          <label class="o_form_label small text-muted">Cupón *</label>
+          <input type="text"
+                 class="form-control form-control-sm yg-card-voucher"
+                 t-att-class="{ 'border-warning': line.missingVoucher }"
+                 placeholder="del ticket"
+                 t-att-value="line.card_voucher_number"
+                 t-on-change="(ev) => this.setCardField(line, 'card_voucher_number', ev.target.value)"/>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="o_form_label small text-muted">Lote</label>
+          <input type="text" class="form-control form-control-sm"
+                 t-att-value="line.card_batch_number"
+                 t-on-change="(ev) => this.setCardField(line, 'card_batch_number', ev.target.value)"/>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="o_form_label small text-muted">Terminal</label>
+          <input type="text" class="form-control form-control-sm"
+                 t-att-value="line.card_terminal"
+                 t-on-change="(ev) => this.setCardField(line, 'card_terminal', ev.target.value)"/>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="o_form_label small text-muted">Autorización</label>
+          <input type="text" class="form-control form-control-sm"
+                 t-att-value="line.card_authorization_code"
+                 t-on-change="(ev) => this.setCardField(line, 'card_authorization_code', ev.target.value)"/>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="o_form_label small text-muted">Cuotas</label>
+          <input type="number" min="0" class="form-control form-control-sm yg-card-inst"
+                 t-att-value="line.card_installments"
+                 t-on-change="(ev) => this.setCardField(line, 'card_installments', parseInt(ev.target.value || 0))"/>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="o_form_label small text-muted">Últimos 4</label>
+          <input type="text" maxlength="4" class="form-control form-control-sm yg-card-last"
+                 t-att-value="line.card_last_digits"
+                 t-on-change="(ev) => this.setCardField(line, 'card_last_digits', ev.target.value)"/>
+        </div>
+
+      </div>
+    </xpath>
+  </t>
+
+</templates>
