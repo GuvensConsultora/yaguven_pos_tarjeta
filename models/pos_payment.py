@@ -26,8 +26,11 @@ class PosPayment(models.Model):
         string='Cuotas',
         help='Cantidad de cuotas. Define si la venta tiene costo financiero en '
              'la liquidación.')
-    card_brand = fields.Char(string='Marca de la tarjeta')
-    card_last_digits = fields.Char(string='Últimos dígitos')
+
+    # `card_brand`, `card_no`, `card_type` y `cardholder_name` YA EXISTEN en
+    # pos.payment de fábrica (los llena una terminal integrada). NO se
+    # redefinen: redefinir un campo nativo le hace perder los atributos que
+    # trae y puede romper la base. Se reusan tal como están.
 
     # `is_card` viaja al cobro para que las vistas y la validación no tengan
     # que ir a buscarlo al medio de pago en cada línea.
@@ -64,6 +67,5 @@ class PosPayment(models.Model):
         fields_list = super()._load_pos_data_fields(config)
         return fields_list + [
             'card_voucher_number', 'card_batch_number', 'card_terminal',
-            'card_authorization_code', 'card_installments',
-            'card_brand', 'card_last_digits', 'is_card',
+            'card_authorization_code', 'card_installments', 'is_card',
         ]

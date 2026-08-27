@@ -16,8 +16,8 @@ patch(PosPayment.prototype, {
         this.card_terminal = vals.card_terminal || "";
         this.card_authorization_code = vals.card_authorization_code || "";
         this.card_installments = vals.card_installments || 0;
-        this.card_brand = vals.card_brand || "";
-        this.card_last_digits = vals.card_last_digits || "";
+        // card_brand y card_no son NATIVOS de pos.payment: no se redefinen,
+        // se reusan tal como vienen.
     },
 
     /** ¿este cobro necesita cupón? */

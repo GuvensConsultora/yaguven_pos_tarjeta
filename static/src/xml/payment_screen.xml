@@ -53,11 +53,13 @@
                  t-on-change="(ev) => this.setCardField(line, 'card_installments', parseInt(ev.target.value || 0))"/>
         </div>
 
+        <!-- Marca y últimos dígitos usan los campos NATIVOS de pos.payment
+             (card_brand, card_no): no se redefinen. -->
         <div class="d-flex flex-column">
           <label class="o_form_label small text-muted">Últimos 4</label>
           <input type="text" maxlength="4" class="form-control form-control-sm yg-card-last"
-                 t-att-value="line.card_last_digits"
-                 t-on-change="(ev) => this.setCardField(line, 'card_last_digits', ev.target.value)"/>
+                 t-att-value="line.card_no"
+                 t-on-change="(ev) => this.setCardField(line, 'card_no', ev.target.value)"/>
         </div>
 
       </div>
