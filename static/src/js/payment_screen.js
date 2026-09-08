@@ -19,15 +19,18 @@ patch(PaymentScreen.prototype, {
      * orden, que es lo que después se sincroniza.
      */
     setCardField(line, campo, valor) {
-        line[campo] =
-            typeof valor === "string" ? valor.trim() : valor;
-        this.currentOrder.recomputeOrderData?.();
+        // El record del POS es reactivo: asignarle el campo ya propaga a la
+        // orden y a la pantalla. En O19 no existe `recomputeOrderData()` (se
+        // llamaba con `?.`, asi que no rompia nada, pero tampoco hacia nada).
+        line[campo] = typeof valor === "string" ? valor.trim() : valor;
     },
 
     async validateOrder(isForceValidate) {
-        const sinCupon = this.currentOrder
-            .getPaymentlines()
-            .filter((linea) => linea.missingVoucher);
+        // `this.paymentLines` es el getter de la propia pantalla (devuelve
+        // `currentOrder.payment_ids`). En O19 la orden NO tiene
+        // `getPaymentlines()`: llamarlo cortaba el botón Validar con
+        // «this.currentOrder.getPaymentlines is not a function».
+        const sinCupon = this.paymentLines.filter((linea) => linea.missingVoucher);
 
         if (sinCupon.length) {
             const medios = sinCupon
