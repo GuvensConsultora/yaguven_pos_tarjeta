@@ -37,7 +37,7 @@ class PosPayment(models.Model):
     is_card = fields.Boolean(
         related='payment_method_id.is_card', store=True, string='Es tarjeta')
 
-    @api.constrains('is_card', 'card_voucher_number', 'amount')
+    @api.constrains('card_voucher_number', 'amount')
     def _check_card_voucher(self):
         """El cupón es obligatorio en los cobros con tarjeta.
 
@@ -46,6 +46,20 @@ class PosPayment(models.Model):
         la validación del POS se puede saltear con una sincronización directa.
 
         Los cobros de importe cero (una devolución que compensa) no lo exigen.
+
+        OJO — `is_card` NO VA EN EL @api.constrains, aunque la validación lo lea.
+        Es un related ALMACENADO: al marcar «Es tarjeta» en un medio de pago,
+        Odoo lo recalcula en TODOS los cobros ya hechos con ese medio, y si el
+        campo dispara la restricción, la validación corre hacia atrás sobre
+        historia cerrada. Resultado: un cambio de CONFIGURACIÓN queda trabado
+        por cobros viejos sin cupón, que nadie va a completar nunca
+        (Lupatini, 08/09/2026: dos cobros de prueba del 25-ago frenaron el
+        marcado de los 28 medios de tarjeta y MercadoPago).
+
+        Con `card_voucher_number` y `amount` alcanza para lo que hay que cuidar:
+        los dos vienen en el `create()` de todo cobro nuevo, así que una venta
+        con tarjeta sin cupón sigue sin poder grabarse. Lo que deja de pasar es
+        revalidar lo que ya está cerrado.
         """
         for pago in self:
             if not pago.is_card or not pago.amount:
