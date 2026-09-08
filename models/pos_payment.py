@@ -63,8 +63,27 @@ class PosPayment(models.Model):
 
         Sin declararlos acá el navegador no los conoce y se pierden al
         sincronizar, aunque la pantalla los muestre.
+
+        OJO — UNA LISTA VACIA SIGNIFICA «TODOS LOS CAMPOS», NO «NINGUNO».
+        Lo decide `pos.session._load_pos_data_relations` (pos_session.py):
+
+            if (name not in fields and len(fields)) or ...: continue
+
+        Con `fields == []` la condición nunca corta y baja el modelo entero;
+        apenas la lista tiene un elemento, pasa a ser restrictiva. `pos.payment`
+        NO define este método en el core (cae en el mixin, que devuelve `[]`),
+        así que sumarle nombres al `super()` deja al POS conociendo SOLO los
+        nombres sumados: sin `pos_order_id` ni `payment_method_id`. La linea de
+        pago se crea huerfana y `setAmount()` revienta con
+        «Cannot read properties of undefined (reading 'assertEditable')» al
+        elegir CUALQUIER medio de pago. Lupatini, 08/09/2026.
+
+        Por eso, si el super devuelve vacio se devuelve vacio: los campos de
+        abajo ya vienen incluidos dentro de «todos».
         """
         fields_list = super()._load_pos_data_fields(config)
+        if not fields_list:
+            return fields_list
         return fields_list + [
             'card_voucher_number', 'card_batch_number', 'card_terminal',
             'card_authorization_code', 'card_installments', 'is_card',
