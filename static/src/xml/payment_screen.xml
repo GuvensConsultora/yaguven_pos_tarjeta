@@ -9,60 +9,26 @@
     Sólo se muestra en los medios marcados como tarjeta: cobrando en efectivo la
     pantalla queda igual que hoy.
   -->
+  <!--
+    SOLO UN CONTENEDOR VACIO, y es a proposito.
+
+    Cualquier `t-if` o `t-foreach` dentro de un xpath heredado sobre este
+    template hace que OWL lo descarte ENTERO, en silencio y sin un solo error:
+    el POS carga igual y el cajero no ve donde escribir el cupon. Fue lo que
+    paso desde el 27/08 sin que nadie lo notara, porque la validacion del
+    servidor si funcionaba y el problema solo se ve en pantalla.
+
+    Ademas el ancla vieja (`paymentline`) no matcheaba nunca: el core declara
+    esa clase con `t-attf-class`, que es dinamica, y `hasclass()` solo matchea
+    un atributo `class` LITERAL.
+
+    Un `div` fijo si se inserta. El contenido lo dibuja `payment_lines.js`.
+  -->
   <t t-name="yaguven_pos_tarjeta.PaymentLineCardData"
      t-inherit="point_of_sale.PaymentScreenPaymentLines"
      t-inherit-mode="extension">
-    <xpath expr="//div[hasclass('paymentline')]" position="inside">
-      <div t-if="line.isCardPayment" class="yg-card-data d-flex flex-wrap gap-2 p-2 mt-1 border-top">
-
-        <div class="d-flex flex-column">
-          <label class="o_form_label small text-muted">Cupón *</label>
-          <input type="text"
-                 class="form-control form-control-sm yg-card-voucher"
-                 t-att-class="{ 'border-warning': line.missingVoucher }"
-                 placeholder="del ticket"
-                 t-att-value="line.card_voucher_number"
-                 t-on-change="(ev) => this.setCardField(line, 'card_voucher_number', ev.target.value)"/>
-        </div>
-
-        <div class="d-flex flex-column">
-          <label class="o_form_label small text-muted">Lote</label>
-          <input type="text" class="form-control form-control-sm"
-                 t-att-value="line.card_batch_number"
-                 t-on-change="(ev) => this.setCardField(line, 'card_batch_number', ev.target.value)"/>
-        </div>
-
-        <div class="d-flex flex-column">
-          <label class="o_form_label small text-muted">Terminal</label>
-          <input type="text" class="form-control form-control-sm"
-                 t-att-value="line.card_terminal"
-                 t-on-change="(ev) => this.setCardField(line, 'card_terminal', ev.target.value)"/>
-        </div>
-
-        <div class="d-flex flex-column">
-          <label class="o_form_label small text-muted">Autorización</label>
-          <input type="text" class="form-control form-control-sm"
-                 t-att-value="line.card_authorization_code"
-                 t-on-change="(ev) => this.setCardField(line, 'card_authorization_code', ev.target.value)"/>
-        </div>
-
-        <div class="d-flex flex-column">
-          <label class="o_form_label small text-muted">Cuotas</label>
-          <input type="number" min="0" class="form-control form-control-sm yg-card-inst"
-                 t-att-value="line.card_installments"
-                 t-on-change="(ev) => this.setCardField(line, 'card_installments', parseInt(ev.target.value || 0))"/>
-        </div>
-
-        <!-- Marca y últimos dígitos usan los campos NATIVOS de pos.payment
-             (card_brand, card_no): no se redefinen. -->
-        <div class="d-flex flex-column">
-          <label class="o_form_label small text-muted">Últimos 4</label>
-          <input type="text" maxlength="4" class="form-control form-control-sm yg-card-last"
-                 t-att-value="line.card_no"
-                 t-on-change="(ev) => this.setCardField(line, 'card_no', ev.target.value)"/>
-        </div>
-
-      </div>
+    <xpath expr="//div[hasclass('paymentlines')]" position="inside">
+      <div class="yg-card-host"/>
     </xpath>
   </t>
 

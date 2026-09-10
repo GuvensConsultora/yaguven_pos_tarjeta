@@ -1,6 +1,6 @@
 {
     'name': 'Yagüven — Datos de tarjeta en el Punto de Venta',
-    'version': '19.0.1.3.0',
+    'version': '19.0.2.0.0',
     'summary': 'Cupón, lote, terminal, autorización y cuotas del cobro con tarjeta, '
                'cargados en el POS y guardados en el cobro para poder conciliar '
                'después contra la liquidación del adquirente.',
@@ -42,6 +42,7 @@ y se puedan cruzar juntos contra la misma liquidación.
     'assets': {
         'point_of_sale._assets_pos': [
             'yaguven_pos_tarjeta/static/src/js/pos_payment.js',
+            'yaguven_pos_tarjeta/static/src/js/payment_lines.js',
             'yaguven_pos_tarjeta/static/src/js/payment_screen.js',
             'yaguven_pos_tarjeta/static/src/xml/payment_screen.xml',
         ],
