@@ -8,10 +8,14 @@ class PosPayment(models.Model):
     # ── Los tres que identifican la operación en la liquidación ───────────
     # El adquirente liquida por (terminal, lote, cupón). Sin eso, el cobro no
     # se puede cruzar contra el resumen y la conciliación se hace a mano.
+    # En las billeteras (MercadoPago) acá va el número de operación: cumple el
+    # mismo papel que el cupón, identificar el cobro en la liquidación, y así
+    # la obligatoriedad, el filtro «sin cupón» y el ticket sirven para los dos.
     card_voucher_number = fields.Char(
-        string='Cupón', index=True,
-        help='Número de cupón del ticket de la terminal. Es el dato que '
-             'identifica la operación en la liquidación del adquirente.')
+        string='Cupón / N° operación', index=True,
+        help='Número de cupón del ticket de la terminal o, en billeteras como '
+             'MercadoPago, número de operación. Es el dato que identifica el '
+             'cobro en la liquidación.')
     card_batch_number = fields.Char(
         string='Lote',
         help='Número de lote del cierre de la terminal. Opcional: se puede '
@@ -65,6 +69,12 @@ class PosPayment(models.Model):
             if not pago.is_card or not pago.amount:
                 continue
             if not (pago.card_voucher_number or '').strip():
+                if pago.payment_method_id.card_data_mode == 'operation':
+                    raise ValidationError(_(
+                        'Falta el número de operación del cobro con %(medio)s.\n\n'
+                        'Es el que figura en el detalle del pago, y es el que '
+                        'permite cruzar este cobro contra la liquidación.',
+                        medio=pago.payment_method_id.display_name))
                 raise ValidationError(_(
                     'Falta el número de cupón del cobro con %(medio)s.\n\n'
                     'Es el número que figura en el ticket de la terminal, y es '

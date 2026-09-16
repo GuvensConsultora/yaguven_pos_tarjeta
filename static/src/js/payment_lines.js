@@ -3,7 +3,7 @@ import { patch } from "@web/core/utils/patch";
 import { onMounted, onPatched } from "@odoo/owl";
 
 /** El cupón es el único obligatorio: es el que cruza contra la liquidación. */
-const CAMPOS = [
+const CAMPOS_TARJETA = [
     { k: "card_voucher_number", et: "Cupón *", tipo: "text", req: true, ph: "del ticket" },
     { k: "card_batch_number", et: "Lote", tipo: "text" },
     { k: "card_terminal", et: "Terminal", tipo: "text" },
@@ -11,6 +11,22 @@ const CAMPOS = [
     { k: "card_installments", et: "Cuotas", tipo: "number" },
     { k: "card_no", et: "Últimos 4", tipo: "text", max: 4 },
 ];
+
+/**
+ * Billeteras (MercadoPago): el detalle del pago sólo trae el número de
+ * operación. Se guarda en el mismo campo que el cupón, que cumple el mismo
+ * papel, así la validación y el ticket no necesitan un caso aparte.
+ */
+const CAMPOS_OPERACION = [
+    { k: "card_voucher_number", et: "N° de operación *", tipo: "text", req: true, ph: "del detalle del pago" },
+];
+
+/** Qué campos pedir según «Datos a pedir» del medio de pago. */
+function camposDe(line) {
+    return line.payment_method_id?.card_data_mode === "operation"
+        ? CAMPOS_OPERACION
+        : CAMPOS_TARJETA;
+}
 
 /**
  * Dibuja los datos del cupón en el DOM, en vez de declararlos en el template.
@@ -46,6 +62,7 @@ patch(PaymentScreenPaymentLines.prototype, {
             host.dataset.ygUuid = "";
             return;
         }
+        const campos = camposDe(line);
         // Redibujar en cada tecla haría perder el foco del input.
         if (host.dataset.ygUuid === line.uuid) {
             this._ygMarcarFaltantes(host, line);
@@ -59,10 +76,12 @@ patch(PaymentScreenPaymentLines.prototype, {
         caja.style.flexBasis = "100%";
         const tit = document.createElement("div");
         tit.className = "w-100 fw-bold small text-muted";
-        tit.textContent = `Datos del cupón — ${line.payment_method_id.name}`;
+        tit.textContent = campos === CAMPOS_OPERACION
+            ? `Datos de la operación — ${line.payment_method_id.name}`
+            : `Datos del cupón — ${line.payment_method_id.name}`;
         caja.appendChild(tit);
 
-        for (const c of CAMPOS) {
+        for (const c of campos) {
             const col = document.createElement("div");
             col.className = "d-flex flex-column";
             const lab = document.createElement("label");
@@ -96,7 +115,7 @@ patch(PaymentScreenPaymentLines.prototype, {
     /** Naranja y no rojo: la señal no debe depender de distinguir el color, y
         la etiqueta ya lleva el asterisco. */
     _ygMarcarFaltantes(host, line) {
-        for (const c of CAMPOS.filter((x) => x.req)) {
+        for (const c of camposDe(line).filter((x) => x.req)) {
             const el = host.querySelector(`[data-yg-campo="${c.k}"]`);
             if (el) {
                 el.classList.toggle("border-warning", !String(line[c.k] || "").trim());

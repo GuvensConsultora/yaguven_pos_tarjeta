@@ -1,6 +1,6 @@
 {
     'name': 'Yagüven — Datos de tarjeta en el Punto de Venta',
-    'version': '19.0.2.0.0',
+    'version': '19.0.2.1.0',
     'summary': 'Cupón, lote, terminal, autorización y cuotas del cobro con tarjeta, '
                'cargados en el POS y guardados en el cobro para poder conciliar '
                'después contra la liquidación del adquirente.',
@@ -23,7 +23,10 @@ Qué hace
 * En la pantalla de cobro, al elegir un medio de tarjeta pide el **cupón**
   (obligatorio) y permite cargar lote, terminal, código de autorización, cuotas,
   marca y últimos dígitos.
-* No deja validar la venta si falta el cupón de un cobro con tarjeta.
+* En billeteras (MercadoPago), con «Datos a pedir = Número de operación», pide
+  sólo el número de operación: el detalle del pago no trae lote, terminal ni
+  cuotas.
+* No deja validar la venta si falta el cupón (o el número de operación).
 * Los datos quedan en ``pos.payment`` y se pueden ver y filtrar desde el backend.
 
 Nombres de campo alineados con ``yaguven_payment_group``, para que un cobro con

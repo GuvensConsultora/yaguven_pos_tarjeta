@@ -36,6 +36,18 @@ patch(PaymentScreen.prototype, {
             const medios = sinCupon
                 .map((l) => l.payment_method_id.name)
                 .join(", ");
+            if (sinCupon.every((l) => l.payment_method_id.card_data_mode === "operation")) {
+                this.dialog.add(AlertDialog, {
+                    title: _t("Falta el número de operación"),
+                    body: _t(
+                        "Cargá el número de operación del cobro con %s.\n\n" +
+                            "Es el que figura en el detalle del pago. Sin ese dato " +
+                            "el cobro no se puede cruzar después contra la liquidación.",
+                        medios
+                    ),
+                });
+                return;
+            }
             this.dialog.add(AlertDialog, {
                 title: _t("Falta el número de cupón"),
                 body: _t(

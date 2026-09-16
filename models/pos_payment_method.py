@@ -13,6 +13,20 @@ class PosPaymentMethod(models.Model):
              'Se define acá y no se deduce del nombre del medio de pago: un medio '
              'nuevo funciona sin tocar código.',
     )
+    card_data_mode = fields.Selection(
+        [('voucher', 'Cupón de tarjeta'),
+         ('operation', 'Número de operación')],
+        string='Datos a pedir', default='voucher', required=True,
+        help='Qué pide el POS al cobrar con este medio.\n\n'
+             '· Cupón de tarjeta: cupón (obligatorio), lote, terminal, '
+             'autorización, cuotas y últimos 4, tal como vienen en el ticket '
+             'de la terminal.\n'
+             '· Número de operación: sólo ese dato, obligatorio. Para billeteras '
+             'como MercadoPago, cuyo detalle del pago no trae lote, terminal ni '
+             'cuotas.\n\n'
+             'Se define acá y no por el nombre del medio: una billetera nueva '
+             'funciona sin tocar código.',
+    )
 
     @api.model
     def _load_pos_data_fields(self, config):
@@ -27,4 +41,4 @@ class PosPaymentMethod(models.Model):
         Es el caso inverso al de `pos.payment` (ver el comentario largo en
         pos_payment.py): ahí el super devuelve `[]` y sumar rompe.
         """
-        return super()._load_pos_data_fields(config) + ['is_card']
+        return super()._load_pos_data_fields(config) + ['is_card', 'card_data_mode']
