@@ -1,6 +1,6 @@
 {
     'name': 'Yagüven — Datos de tarjeta en el Punto de Venta',
-    'version': '19.0.2.1.0',
+    'version': '19.0.2.1.1',
     'summary': 'Cupón, lote, terminal, autorización y cuotas del cobro con tarjeta, '
                'cargados en el POS y guardados en el cobro para poder conciliar '
                'después contra la liquidación del adquirente.',

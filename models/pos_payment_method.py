@@ -28,6 +28,21 @@ class PosPaymentMethod(models.Model):
              'funciona sin tocar código.',
     )
 
+    def _is_write_forbidden(self, fields):
+        """Dejar editar `is_card` y `card_data_mode` con sesiones de PdV abiertas.
+
+        El core bloquea TODA escritura sobre un medio de pago con una sesión
+        abierta (sólo exime `sequence`), para no cambiar cuentas o diarios a
+        mitad de una caja. Estos dos campos no tocan la contabilidad: sólo
+        definen qué datos tipea el cajero. Sin la excepción, ajustar qué pide
+        MercadoPago obliga a cerrar la caja de cada sucursal (Lupatini,
+        16/09/2026: la sesión abierta de Padua trabó el cambio).
+
+        La caja abierta sigue con lo que bajó al iniciar: ve el cambio al
+        recargar el POS.
+        """
+        return super()._is_write_forbidden(fields - {'is_card', 'card_data_mode'})
+
     @api.model
     def _load_pos_data_fields(self, config):
         """`is_card` tiene que viajar al navegador.
