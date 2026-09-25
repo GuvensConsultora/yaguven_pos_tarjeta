@@ -1,4 +1,5 @@
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
+import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
@@ -24,12 +25,17 @@ patch(PaymentScreen.prototype, {
         // llamaba con `?.`, asi que no rompia nada, pero tampoco hacia nada).
         line[campo] = typeof valor === "string" ? valor.trim() : valor;
     },
+});
 
-    async validateOrder(isForceValidate) {
-        // `this.paymentLines` es el getter de la propia pantalla (devuelve
-        // `currentOrder.payment_ids`). En O19 la orden NO tiene
-        // `getPaymentlines()`: llamarlo cortaba el botón Validar con
-        // «this.currentOrder.getPaymentlines is not a function».
+/**
+ * Odoo 20: el botón Validar ya no pasa por PaymentScreen.validateOrder sino por
+ * OrderPaymentValidation (también la usa la validación rápida). El control del
+ * cupón va en isOrderValid, que corre en los dos caminos.
+ */
+patch(OrderPaymentValidation.prototype, {
+    async isOrderValid(isForceValidate) {
+        // `this.paymentLines` es el getter de OrderPaymentValidation (las líneas
+        // de pago de la orden que se valida).
         const sinCupon = this.paymentLines.filter((linea) => linea.missingVoucher);
 
         if (sinCupon.length) {
@@ -37,7 +43,7 @@ patch(PaymentScreen.prototype, {
                 .map((l) => l.payment_method_id.name)
                 .join(", ");
             if (sinCupon.every((l) => l.payment_method_id.card_data_mode === "operation")) {
-                this.dialog.add(AlertDialog, {
+                this.pos.dialog.add(AlertDialog, {
                     title: _t("Falta el número de operación"),
                     body: _t(
                         "Cargá el número de operación del cobro con %s.\n\n" +
@@ -46,9 +52,9 @@ patch(PaymentScreen.prototype, {
                         medios
                     ),
                 });
-                return;
+                return false;
             }
-            this.dialog.add(AlertDialog, {
+            this.pos.dialog.add(AlertDialog, {
                 title: _t("Falta el número de cupón"),
                 body: _t(
                     "Cargá el número de cupón del cobro con %s.\n\n" +
@@ -58,8 +64,8 @@ patch(PaymentScreen.prototype, {
                     medios
                 ),
             });
-            return;
+            return false;
         }
-        return super.validateOrder(isForceValidate);
+        return super.isOrderValid(isForceValidate);
     },
 });
