@@ -28,7 +28,7 @@
       <field name="payment_method_id" position="after">
         <field name="card_voucher_number" optional="show"/>
         <field name="card_batch_number" optional="hide"/>
-        <field name="card_terminal" optional="hide"/>
+        <field name="card_terminal" optional="show"/>
         <field name="card_installments" optional="hide"/>
       </field>
     </field>
@@ -47,6 +47,7 @@
         <field name="card_voucher_number"/>
       </field>
       <field name="pos_order_id" position="after">
+        <filter name="card_tarjetas" string="Tarjetas" domain="[('is_card','=',True)]"/>
         <filter name="card_sin_cupon" string="Tarjeta sin cupón"
                 domain="[('is_card','=',True),('card_voucher_number','in',[False,''])]"/>
       </field>
